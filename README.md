@@ -1,76 +1,71 @@
 # Slotly — Booking SaaS
 
 A multi-tenant appointment-booking platform (portfolio / client-pitch piece by
-**Rapolu Eswara Balu**). A business owner sets up services and weekly
-availability; customers book real-time slots on a public page; the owner manages
-everything from a dashboard.
+**Rapolu Eswara Balu**). A business owner sets up services and weekly hours;
+customers self-book open slots 24/7 on a public page; a timezone-correct engine
+prevents double-bookings.
 
-**Stack:** Next.js 16 (App Router) · TypeScript · **Appwrite** (Auth + TablesDB +
-Realtime) · Tailwind. Frontend on Vercel, backend on Appwrite Cloud (both free).
+**Live demo:** _add Vercel URL_
 
-> This repo currently contains the **backend schema tooling**. The Next.js app is
-> added on top of this same folder next.
+**Stack:** Next.js 16 (App Router · RSC · Server Actions) · TypeScript · Tailwind
+v4 · **Appwrite** (Auth + TablesDB) · Luxon. Deploys free on Vercel + Appwrite Cloud.
 
 ---
+
+## Features
+
+- **Email/password auth** — SSR sessions in an httpOnly cookie (no client-side keys).
+- **Owner dashboard** — business profile, services CRUD, a weekly availability
+  editor + one-off time-off, and booking management (confirm / complete / no-show / cancel).
+- **Public booking page** (`/b/[slug]`) — pick a service → date → live open slot → book,
+  with an instant confirmation and a self-service cancel link.
+- **Timezone-correct slot engine** — bookable slots are computed from weekly hours
+  minus time-off minus buffer-padded existing bookings, DST-safe via Luxon, and
+  **re-validated server-side** at booking time (you can't book an arbitrary instant).
+- **Secure by design** — every DB write goes through a server action using the
+  Appwrite admin key; the browser never writes directly. The `bookings` table
+  (customer PII) has no public access at all.
+
+## Routes
+
+| Route | Who | What |
+| ----- | --- | ---- |
+| `/` | public | Marketing landing + pitch |
+| `/signup`, `/login` | public | Auth |
+| `/dashboard` | owner | Overview + setup checklist |
+| `/dashboard/business` | owner | Create / edit business |
+| `/dashboard/services` | owner | Services CRUD |
+| `/dashboard/availability` | owner | Weekly hours + time-off |
+| `/dashboard/bookings` | owner | Manage appointments |
+| `/b/[slug]` | public | Customer booking page |
+| `/booking/[id]?token=…` | guest | View / cancel a booking |
 
 ## Data model
 
-```
-businesses ─┬─< services       what can be booked (name, duration, price, buffer)
-            ├─< availability    recurring weekly working hours
-            ├─< timeoff         one-off blackout windows (holidays, vacation)
-            └─< bookings        customer appointments (+ status, cancel token)
-```
-
-Foreign keys are indexed string IDs (`businessId`, `serviceId`), not Appwrite
-relationship columns — queries stay explicit and portable. Full definition lives
-in [`scripts/schema.mjs`](scripts/schema.mjs).
-
-### Security model
-
-- **All writes go through the Next.js server** using a server-side Appwrite API
-  key, which runs authorization + validation (e.g. slot-overlap checks) before
-  touching the database. Clients never write directly.
-- Table-level **read** is public only where it must be — `businesses`,
-  `services`, `availability`, `timeoff` (needed to render public booking pages).
-- **`bookings` holds customer PII** and has *no* table-level access. It is
-  reachable only via the server API key, plus per-row read grants to the owner
-  set at creation time (row security), so the owner dashboard can read its own
-  rows. PII columns can be switched to `encrypt: true` in `schema.mjs` if desired.
+`businesses ─┬─< services · availability · timeoff · bookings`. Foreign keys are
+indexed string IDs. Full definition: [`scripts/schema.mjs`](scripts/schema.mjs).
 
 ---
 
-## Build the schema
+## Getting started
 
-### 1. Create the Appwrite project
-1. Sign up at [cloud.appwrite.io](https://cloud.appwrite.io) (or self-host).
-2. Create a project. Note its **Project ID** and the **API endpoint** shown in
-   the SDK/Settings panel (region-scoped, e.g. `https://nyc.cloud.appwrite.io/v1`).
+1. **Appwrite project** — create one at [cloud.appwrite.io](https://cloud.appwrite.io);
+   note the API endpoint (region-scoped) and Project ID.
+2. **API key** with scopes: `databases.*`, `tables.*`, `columns.*`, `indexes.*`
+   (schema build) **plus** `rows.read`, `rows.write` (app runtime).
+3. **Configure** — `cp .env.example .env`, then fill
+   `NEXT_PUBLIC_APPWRITE_ENDPOINT`, `NEXT_PUBLIC_APPWRITE_PROJECT_ID`, `APPWRITE_API_KEY`.
+4. **Install & build the schema**
+   ```bash
+   npm install
+   npm run setup:appwrite   # idempotent; creates DB, tables, columns, indexes
+   npm run dev              # http://localhost:3000
+   ```
 
-### 2. Create a server API key
-Console → your project → **Overview → API keys → Create API key**. Grant these
-scopes (used to build the schema):
+## Deploy (Vercel)
 
-```
-databases.read  databases.write
-tables.read     tables.write
-columns.read    columns.write
-indexes.read    indexes.write
-```
-
-### 3. Configure and run
-```bash
-cp .env.example .env      # then paste your endpoint / project id / API key into .env
-npm install
-npm run setup:appwrite
-```
-
-The script is **idempotent** — re-running prints `= (exists)` for anything
-already there, so it's also a verifier. It creates one database (`booking`) with
-five tables, all columns, and all indexes, waiting for each column to finish
-provisioning before it builds indexes on it.
-
-`npm run setup:appwrite:check` syntax-checks the scripts without hitting Appwrite.
+Import the repo, add the three env vars above, deploy. The backend already lives
+on Appwrite Cloud — no other services required.
 
 ---
 

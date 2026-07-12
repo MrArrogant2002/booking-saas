@@ -15,9 +15,11 @@
     "setup:appwrite:check": "node --check scripts/setup-appwrite.mjs && node --check scripts/schema.mjs && echo OK"
   },
   "dependencies": {
+    "@types/luxon": "^3.7.2",
     "clsx": "^2.1.1",
     "framer-motion": "^12.42.2",
     "lucide-react": "^1.24.0",
+    "luxon": "^3.7.2",
     "next": "16.2.10",
     "node-appwrite": "26.2.0",
     "react": "19.2.4",
