@@ -5,7 +5,7 @@ A multi-tenant appointment-booking platform (portfolio / client-pitch piece by
 customers self-book open slots 24/7 on a public page; a timezone-correct engine
 prevents double-bookings.
 
-**Live demo:** _add Vercel URL_
+**Live demo:** **<https://booking-saas-phi.vercel.app/>**
 
 **Stack:** Next.js 16 (App Router · RSC · Server Actions) · TypeScript · Tailwind
 v4 · **Appwrite** (Auth + TablesDB) · Luxon. Deploys free on Vercel + Appwrite Cloud.
