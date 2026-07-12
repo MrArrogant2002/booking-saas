@@ -1,0 +1,61 @@
+@import "tailwindcss";
+
+/* ---- Slotly design tokens (Tailwind v4 CSS-first theme) ---- */
+@theme {
+  --color-canvas: #faf9fe;
+  --color-surface: #ffffff;
+  --color-ink: #17141f;
+  --color-ink-soft: #5c5670;
+  --color-line: #e9e5f2;
+
+  --color-brand: #6d5cf0;
+  --color-brand-dark: #5847d6;
+  --color-brand-soft: #efecfd;
+  --color-accent: #12b3a6;
+  --color-accent-soft: #d9f4f1;
+
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-sora), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+
+  --tracking-eyebrow: 0.18em;
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  ::selection {
+    background-color: var(--color-brand);
+    color: #fff;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-brand);
+    outline-offset: 2px;
+  }
+}
+
+@layer utilities {
+  .font-display {
+    font-family: var(--font-display);
+  }
+  .eyebrow {
+    font-size: 0.72rem;
+    letter-spacing: var(--tracking-eyebrow);
+    text-transform: uppercase;
+    font-weight: 600;
+  }
+  /* Soft grid backdrop used behind the hero. */
+  .bg-grid {
+    background-image:
+      linear-gradient(to right, var(--color-line) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--color-line) 1px, transparent 1px);
+    background-size: 44px 44px;
+  }
+}

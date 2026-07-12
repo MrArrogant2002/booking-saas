@@ -1,0 +1,17 @@
+# dependencies
+node_modules/
+
+# secrets — never commit
+.env
+.env.local
+.env*.local
+
+# next.js (added when the app is scaffolded)
+.next/
+out/
+build/
+
+# misc
+.DS_Store
+*.log
+npm-debug.log*
